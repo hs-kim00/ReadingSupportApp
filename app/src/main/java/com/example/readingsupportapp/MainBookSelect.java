@@ -1,12 +1,13 @@
 package com.example.readingsupportapp;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-
+import android.app.Dialog;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 
 public class MainBookSelect extends AppCompatActivity {
 
@@ -34,6 +35,9 @@ public class MainBookSelect extends AppCompatActivity {
     }
 
     public void addBookItem() {
+        final Dialog insertBookInfo = new Dialog(this);
+        insertBookInfo.setContentView(R.layout.book_info_input_dialog);
+        insertBookInfo.setTitle("책 정보 입력");
 
     }
 }
