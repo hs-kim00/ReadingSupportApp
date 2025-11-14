@@ -5,16 +5,35 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-public class MainBookSelect extends AppCompatActivity {
+import java.util.ArrayList;
+
+public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewAdapter.ItemClickListener {
+    private MyRecyclerViewAdapter adapter;
+    private RecyclerView recyclerView;
+    private ArrayList<Book> bookList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_book_select);
+
+        recyclerView = findViewById(R.id.recylerViewBook);
+        int columns = 2;
+        recyclerView.setLayoutManager(new GridLayoutManager(this, columns));
+
+        adapter = new MyRecyclerViewAdapter(this, bookList);
+        adapter.setClickListener(this);
+        recyclerView.setAdapter(adapter);
     }
 
     @Override
@@ -30,6 +49,7 @@ public class MainBookSelect extends AppCompatActivity {
             case R.id.add_book:
                 addBookItem();
                 return true;
+            default:
         }
         return super.onOptionsItemSelected(item);
     }
@@ -39,5 +59,48 @@ public class MainBookSelect extends AppCompatActivity {
         insertBookInfo.setContentView(R.layout.book_info_input_dialog);
         insertBookInfo.setTitle("책 정보 입력");
 
+        EditText editBookName = (EditText) insertBookInfo.findViewById(R.id.bookName);
+        EditText editAuthor = (EditText) insertBookInfo.findViewById(R.id.author);
+        EditText editPublisher = (EditText) insertBookInfo.findViewById(R.id.publisher);
+        Button addBookButton = (Button) insertBookInfo.findViewById(R.id.infoInsertButton);
+
+        addBookButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String title = editBookName.getText().toString();
+                String author = editAuthor.getText().toString();
+                String publisher = editPublisher.getText().toString();
+
+                if (title.trim().length() == 0) {
+                    editBookName.setError("책 제목을 필수로 입력해주세요.");
+                } else {
+                    bookList.add(new Book(title, author, publisher, R.drawable.readingimage));
+                    adapter.notifyDataSetChanged();
+                    Toast.makeText(getApplicationContext(), "책을 등록하셨습니다.", Toast.LENGTH_LONG).show();
+                    insertBookInfo.dismiss();
+                }
+            }
+        });
+
+        insertBookInfo.show();
+    }
+
+    @Override
+    public void onBookClick(View view, int position) {
+        // 책 클릭했을 때 동작
+        Toast.makeText(this, "책 클릭됨: " + bookList.get(position).getTitle(), Toast.LENGTH_SHORT).show();
+
+        // 추후: 상세 페이지로 이동
+        // Intent intent = new Intent(this, BookDetailActivity.class);
+        // intent.putExtra("book_index", position);
+        // startActivity(intent);
+    }
+
+    @Override
+    public void onBookLongClick(View view, int position) {
+        // 책 롱클릭했을 때 동작
+        Toast.makeText(this, "롱클릭됨: " + bookList.get(position).getTitle(), Toast.LENGTH_SHORT).show();
+
+        // 추후: context menu 또는 삭제 메뉴 등 구현 가능
     }
 }

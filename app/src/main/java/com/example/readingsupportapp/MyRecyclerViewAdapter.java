@@ -1,0 +1,77 @@
+package com.example.readingsupportapp;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+
+public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAdapter.BookViewHolder> {
+    private ArrayList<Book> books;
+    private LayoutInflater mInflater;
+    private ItemClickListener mClickListener;
+
+    MyRecyclerViewAdapter(Context context, ArrayList<Book> books) {
+        this.mInflater = LayoutInflater.from(context);
+        this.books = books;
+    }
+
+    @NonNull
+    @Override
+    public BookViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = mInflater.inflate(R.layout.book_item, parent, false);
+        return new BookViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull BookViewHolder holder, int position) {
+        Book book = books.get(position);
+        holder.imgBook.setImageResource(book.getImageResId());
+        holder.bookTitle.setText(book.getTitle());
+    }
+
+    @Override
+    public int getItemCount() {
+        return books.size();
+    }
+
+    public class BookViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnLongClickListener {
+        TextView bookTitle;
+        ImageView imgBook;
+
+        BookViewHolder(View itemView) {
+            super(itemView);
+            bookTitle = itemView.findViewById(R.id.bookTitle);
+            imgBook = itemView.findViewById(R.id.bookImg);
+            itemView.setOnClickListener(this);
+            itemView.setOnLongClickListener(this);
+        }
+
+        @Override
+        public void onClick(View view) {
+            if (mClickListener != null) mClickListener.onBookClick(view, getAdapterPosition());
+        }
+
+        @Override
+        public boolean onLongClick(View view) {
+            if (mClickListener != null) mClickListener.onBookLongClick(view, getAdapterPosition());
+            return true;
+        }
+    }
+
+
+    void setClickListener(ItemClickListener itemClickListener) {
+        this.mClickListener = itemClickListener;
+    }
+
+    public interface ItemClickListener {
+        void onBookClick(View view, int position);
+        void onBookLongClick(View view, int position);
+    }
+}
