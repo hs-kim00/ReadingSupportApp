@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -16,6 +17,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
     private ArrayList<Book> books;
     private LayoutInflater mInflater;
     private ItemClickListener mClickListener;
+    private boolean deleteMode = false;
 
     MyRecyclerViewAdapter(Context context, ArrayList<Book> books) {
         this.mInflater = LayoutInflater.from(context);
@@ -34,6 +36,8 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
         Book book = books.get(position);
         holder.imgBook.setImageResource(book.getImageResId());
         holder.bookTitle.setText(book.getTitle());
+        holder.checkBoxDelete.setVisibility(deleteMode ? View.VISIBLE : View.GONE);
+        holder.checkBoxDelete.setChecked(book.isSelected());
     }
 
     @Override
@@ -44,11 +48,14 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
     public class BookViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnLongClickListener {
         TextView bookTitle;
         ImageView imgBook;
+        CheckBox checkBoxDelete;
 
         BookViewHolder(View itemView) {
             super(itemView);
             bookTitle = itemView.findViewById(R.id.bookTitle);
             imgBook = itemView.findViewById(R.id.bookImg);
+            checkBoxDelete = itemView.findViewById(R.id.checkDelete);
+            
             itemView.setOnClickListener(this);
             itemView.setOnLongClickListener(this);
         }
@@ -73,5 +80,9 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
     public interface ItemClickListener {
         void onBookClick(View view, int position);
         void onBookLongClick(View view, int position);
+    }
+
+    public void setDeleteMode(boolean mode) {
+        deleteMode = mode;
     }
 }

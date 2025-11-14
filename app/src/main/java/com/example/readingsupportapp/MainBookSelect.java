@@ -21,6 +21,7 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
     private MyRecyclerViewAdapter adapter;
     private RecyclerView recyclerView;
     private ArrayList<Book> bookList = new ArrayList<>();
+    private boolean deleteMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +50,9 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
             case R.id.add_book:
                 addBookItem();
                 return true;
+            case R.id.delete_book:
+                toggleDeleteMode();
+                return true;
             default:
         }
         return super.onOptionsItemSelected(item);
@@ -75,7 +79,7 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
                     editBookName.setError("책 제목을 필수로 입력해주세요.");
                 } else {
                     bookList.add(new Book(title, author, publisher, R.drawable.readingimage));
-                    adapter.notifyDataSetChanged();
+                    adapter.notifyItemInserted(bookList.size() - 1);
                     Toast.makeText(getApplicationContext(), "책을 등록하셨습니다.", Toast.LENGTH_LONG).show();
                     insertBookInfo.dismiss();
                 }
@@ -83,6 +87,20 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
         });
 
         insertBookInfo.show();
+    }
+
+    public void toggleDeleteMode() {
+        deleteMode = !deleteMode;
+
+        adapter.setDeleteMode(deleteMode);
+        adapter.notifyDataSetChanged();
+
+        if (deleteMode) {
+            Toast.makeText(this, "삭제할 책을 선택해주세요.", Toast.LENGTH_LONG).show();
+        }
+        else {
+            Toast.makeText(this, "책 삭제 모드 종료", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

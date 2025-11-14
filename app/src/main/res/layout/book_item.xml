@@ -5,6 +5,12 @@
     android:layout_height="250dp"
     android:orientation="vertical">
 
+    <CheckBox
+        android:id="@+id/checkDelete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/bookImg"
         android:layout_width="200dp"
@@ -19,4 +25,5 @@
         android:gravity="center"
         android:text="책 제목"
         android:textSize="20sp" />
+
 </LinearLayout>
