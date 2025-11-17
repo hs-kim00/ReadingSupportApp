@@ -10,7 +10,10 @@
         android:layout_height="wrap_content"
         android:ems="10"
         android:hint="책 이름"
-        android:inputType="textPersonName" />
+        android:inputType="textPersonName">
+        <requestFocus>
+        </requestFocus>
+    </EditText>
 
     <EditText
         android:id="@+id/author"
@@ -20,8 +23,6 @@
         android:hint="저자"
         android:inputType="textPersonName" >
 
-        <requestFocus>
-        </requestFocus>
     </EditText>
 
     <EditText

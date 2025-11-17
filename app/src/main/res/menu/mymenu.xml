@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
         android:id="@+id/add_book"
         android:icon="@android:drawable/ic_input_add"
         android:title="책 추가" />
     <item
-        android:id="@+id/delete_book"
+        android:id="@+id/delete_book_mode"
         android:icon="@android:drawable/ic_delete"
         android:title="책 삭제" />
+    <item
+        android:id="@+id/delete_book"
+        android:icon="@android:drawable/btn_dialog"
+        android:title="삭제"
+        app:showAsAction="always" />
 </menu>

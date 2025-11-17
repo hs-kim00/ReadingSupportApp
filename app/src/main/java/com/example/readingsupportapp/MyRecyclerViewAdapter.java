@@ -1,6 +1,7 @@
 package com.example.readingsupportapp;
 
 import android.content.Context;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,8 +37,17 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
         Book book = books.get(position);
         holder.imgBook.setImageResource(book.getImageResId());
         holder.bookTitle.setText(book.getTitle());
-        holder.checkBoxDelete.setVisibility(deleteMode ? View.VISIBLE : View.GONE);
+
+        holder.checkBoxDelete.setOnCheckedChangeListener(null);
         holder.checkBoxDelete.setChecked(book.isSelected());
+        holder.checkBoxDelete.setVisibility(deleteMode ? View.VISIBLE : View.GONE);
+
+        holder.checkBoxDelete.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            int pos = holder.getAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION) {
+                books.get(pos).setSelected(isChecked);
+            }
+        });
     }
 
     @Override
@@ -52,6 +62,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
 
         BookViewHolder(View itemView) {
             super(itemView);
+
             bookTitle = itemView.findViewById(R.id.bookTitle);
             imgBook = itemView.findViewById(R.id.bookImg);
             checkBoxDelete = itemView.findViewById(R.id.checkDelete);
@@ -62,16 +73,17 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
 
         @Override
         public void onClick(View view) {
-            if (mClickListener != null) mClickListener.onBookClick(view, getAdapterPosition());
+            if (!deleteMode && mClickListener != null) mClickListener.onBookClick(view, getAdapterPosition());
         }
 
         @Override
         public boolean onLongClick(View view) {
-            if (mClickListener != null) mClickListener.onBookLongClick(view, getAdapterPosition());
+            if (!deleteMode && mClickListener != null) mClickListener.onBookLongClick(view, getAdapterPosition());
             return true;
         }
-    }
 
+
+    }
 
     void setClickListener(ItemClickListener itemClickListener) {
         this.mClickListener = itemClickListener;
