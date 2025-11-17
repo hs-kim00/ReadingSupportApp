@@ -159,25 +159,18 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-            String action = data.getStringExtra("action");
-        if (requestCode == 1001 && resultCode == RESULT_OK) {
-            switch (action) {
-                case "updatedInfo":
-                    Book updatedBook = (Book) data.getSerializableExtra("book");
-
-                    String newTitle = updatedBook.getTitle();
-                    String newAuthor = updatedBook.getAuthor();
-                    String newPublisher = updatedBook.getPublisher();
-
-                    Book original = bookList.get(selectedIndex);  // 리스트 안의 기존 객체 가져오기
-                    original.setTitle(newTitle);
-                    original.setAuthor(newAuthor);
-                    original.setPublisher(newPublisher);
-
-                    adapter.notifyItemChanged(selectedIndex);  // 이게 더 정확한 갱신
-                    break;
+        if (requestCode == 1001 && resultCode == RESULT_OK && data != null) {
+            BookStateSave bookStateSave = (BookStateSave) data.getSerializableExtra("bookStateSave");
+            if (bookStateSave != null) {
+                if (bookStateSave.isBookModified()) {
+                    Book updatedBook = bookStateSave.getBook();
+                    bookList.get(selectedIndex).setTitle(updatedBook.getTitle());
+                    bookList.get(selectedIndex).setAuthor(updatedBook.getAuthor());
+                    bookList.get(selectedIndex).setPublisher(updatedBook.getPublisher());
+                }
             }
-            Toast.makeText(this, "갱신됨: " + action, Toast.LENGTH_SHORT).show();
+            adapter.notifyDataSetChanged();
+            Toast.makeText(this, "책 선택 화면으로 돌아갑니다.", Toast.LENGTH_SHORT).show();
         }
     }
 }

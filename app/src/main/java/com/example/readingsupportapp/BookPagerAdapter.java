@@ -7,9 +7,11 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 public class BookPagerAdapter extends FragmentStateAdapter {
     private Book book;
-    public BookPagerAdapter(@NonNull FragmentActivity activity, Book book) {
+    private BookStateSave bookStateSave;
+    public BookPagerAdapter(@NonNull FragmentActivity activity, Book book, BookStateSave bookStateSave) {
         super(activity);
         this.book = book;
+        this.bookStateSave = bookStateSave;
     }
 
     @NonNull
@@ -17,9 +19,9 @@ public class BookPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case 0:
-                return BookInfoFragment.newInstance(book);
-//            case 1:
-//                return new TimerFragment();
+                return BookInfoFragment.newInstance(book, bookStateSave);
+            case 1:
+                return new TimerFragment();
 //            case 2:
 //                return new MemoFragment();
 //            case 3:
@@ -32,7 +34,7 @@ public class BookPagerAdapter extends FragmentStateAdapter {
     }
     @Override
     public int getItemCount() {
-        return 1;
+        return 2;
     }
 
 

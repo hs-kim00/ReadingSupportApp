@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
@@ -15,10 +16,11 @@ public class BookInfoFragment extends Fragment {
     private EditText editTitle, editAuthor, editPublisher;
     private Button saveBtn;
 
-    public static BookInfoFragment newInstance(Book book) {
+    public static BookInfoFragment newInstance(Book book, BookStateSave bookStateSave) {
         BookInfoFragment fragment = new BookInfoFragment();
         Bundle bundle = new Bundle();
         bundle.putSerializable("book", book);
+        bundle.putSerializable("bookStateSave", bookStateSave);
         fragment.setArguments(bundle);
         return fragment;
     }
@@ -52,17 +54,15 @@ public class BookInfoFragment extends Fragment {
                 String newPublisher = editPublisher.getText().toString();
 
                 Book updatedBook = (Book) getArguments().getSerializable("book");
+                BookStateSave bookStateSave = (BookStateSave) getArguments().getSerializable("bookStateSave");
                 updatedBook.setTitle(newTitle);
                 updatedBook.setAuthor(newAuthor);
                 updatedBook.setPublisher(newPublisher);
 
-                Bundle bundle = new Bundle();
-                bundle.putSerializable("action", "updatedInfo");
-                bundle.putSerializable("book", updatedBook);
+                bookStateSave.setBook(updatedBook);
+                bookStateSave.setBookModified(true);
 
-                // 직접 Activity에 결과 설정 후 종료 (가장 단순 확실)
-                getParentFragmentManager().setFragmentResult("editResult", bundle);
-                requireActivity().finish();
+                Toast.makeText(getContext(), "갱신됨", Toast.LENGTH_SHORT).show();
             }
         });
 
