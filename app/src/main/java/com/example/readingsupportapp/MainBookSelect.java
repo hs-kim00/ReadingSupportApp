@@ -1,7 +1,6 @@
 package com.example.readingsupportapp;
 
 import android.app.Dialog;
-import android.app.TaskStackBuilder;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -90,9 +89,9 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
                 if (title.trim().length() == 0) {
                     editBookName.setError("책 제목을 필수로 입력해주세요.");
                 } else {
-                    bookList.add(new Book(title, author, publisher, R.drawable.readingimage));
+                    bookList.add(new Book(title, author, publisher));
                     adapter.notifyItemInserted(bookList.size() - 1);
-                    Toast.makeText(getApplicationContext(), "책을 등록하셨습니다.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(getApplicationContext(), "책을 등록하셨습니다.", Toast.LENGTH_SHORT).show();
                     insertBookInfo.dismiss();
                 }
             }
@@ -110,7 +109,7 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
         if (deleteMode) {
             deleteMenuItem.setVisible(true);
             deleteMenuItem.setEnabled(true);
-            Toast.makeText(this, "삭제할 책을 선택해주세요.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "삭제할 책을 선택해주세요.", Toast.LENGTH_SHORT).show();
         }
         else {
             deleteMenuItem.setVisible(false);
@@ -160,21 +159,25 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-
+            String action = data.getStringExtra("action");
         if (requestCode == 1001 && resultCode == RESULT_OK) {
+            switch (action) {
+                case "updatedInfo":
+                    Book updatedBook = (Book) data.getSerializableExtra("book");
 
-            String newTitle = data.getStringExtra("title");
-            String newAuthor = data.getStringExtra("author");
-            String newPublisher = data.getStringExtra("publisher");
+                    String newTitle = updatedBook.getTitle();
+                    String newAuthor = updatedBook.getAuthor();
+                    String newPublisher = updatedBook.getPublisher();
 
-            Book original = bookList.get(selectedIndex);  // 리스트 안의 기존 객체 가져오기
-            original.setTitle(newTitle);
-            original.setAuthor(newAuthor);
-            original.setPublisher(newPublisher);
+                    Book original = bookList.get(selectedIndex);  // 리스트 안의 기존 객체 가져오기
+                    original.setTitle(newTitle);
+                    original.setAuthor(newAuthor);
+                    original.setPublisher(newPublisher);
 
-            adapter.notifyItemChanged(selectedIndex);  // 이게 더 정확한 갱신
-
-            Toast.makeText(this, "갱신됨: " + newTitle, Toast.LENGTH_LONG).show();
+                    adapter.notifyItemChanged(selectedIndex);  // 이게 더 정확한 갱신
+                    break;
+            }
+            Toast.makeText(this, "갱신됨: " + action, Toast.LENGTH_SHORT).show();
         }
     }
 }

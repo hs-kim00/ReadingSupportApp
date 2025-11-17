@@ -1,17 +1,14 @@
 package com.example.readingsupportapp;
 
-import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+
+import androidx.fragment.app.Fragment;
 
 public class BookInfoFragment extends Fragment {
     private ImageView bookImg;
@@ -54,13 +51,17 @@ public class BookInfoFragment extends Fragment {
                 String newAuthor = editAuthor.getText().toString();
                 String newPublisher = editPublisher.getText().toString();
 
-                Intent intent = new Intent();
-                intent.putExtra("title", newTitle);
-                intent.putExtra("author", newAuthor);
-                intent.putExtra("publisher", newPublisher);
+                Book updatedBook = (Book) getArguments().getSerializable("book");
+                updatedBook.setTitle(newTitle);
+                updatedBook.setAuthor(newAuthor);
+                updatedBook.setPublisher(newPublisher);
+
+                Bundle bundle = new Bundle();
+                bundle.putSerializable("action", "updatedInfo");
+                bundle.putSerializable("book", updatedBook);
 
                 // 직접 Activity에 결과 설정 후 종료 (가장 단순 확실)
-                requireActivity().setResult(Activity.RESULT_OK, intent);
+                getParentFragmentManager().setFragmentResult("editResult", bundle);
                 requireActivity().finish();
             }
         });
