@@ -21,9 +21,9 @@ public class BookPagerAdapter extends FragmentStateAdapter {
             case 0:
                 return BookInfoFragment.newInstance(book, bookStateSave);
             case 1:
-                return new TimerFragment();
-//            case 2:
-//                return new MemoFragment();
+                return TimerFragment.newInstance(bookStateSave);
+            case 2:
+                return MemoFragment.newInstance(bookStateSave);
 //            case 3:
 //                return new EvaluateFragment();
 //            case 4:
@@ -34,7 +34,7 @@ public class BookPagerAdapter extends FragmentStateAdapter {
     }
     @Override
     public int getItemCount() {
-        return 2;
+        return 3;
     }
 
 

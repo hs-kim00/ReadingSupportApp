@@ -152,7 +152,6 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
     public void onBookLongClick(View view, int position) {
         // 책 롱클릭했을 때 동작
         Toast.makeText(this, "롱클릭됨: " + bookList.get(position).getTitle(), Toast.LENGTH_SHORT).show();
-
         // 추후: context menu 또는 삭제 메뉴 등 구현 가능
     }
 
@@ -167,6 +166,8 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
                     bookList.get(selectedIndex).setTitle(updatedBook.getTitle());
                     bookList.get(selectedIndex).setAuthor(updatedBook.getAuthor());
                     bookList.get(selectedIndex).setPublisher(updatedBook.getPublisher());
+                }
+                if (bookStateSave.isRecordsModified()) {
                 }
             }
             adapter.notifyDataSetChanged();
