@@ -1,4 +1,4 @@
-package com.example.readingsupportapp;
+package com.example.readingsupportapp.maindisplay;
 
 import android.app.Dialog;
 import android.content.Intent;
@@ -17,20 +17,30 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.readingsupportapp.DBHelper;
+import com.example.readingsupportapp.R;
+import com.example.readingsupportapp.adapter.MyRecyclerViewAdapter;
+import com.example.readingsupportapp.structure.Book;
+
 import java.util.ArrayList;
 
 public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewAdapter.ItemClickListener {
     private MyRecyclerViewAdapter adapter;
     private RecyclerView recyclerView;
     private ArrayList<Book> bookList = new ArrayList<>();
+    private DBHelper dbHelper;
     private boolean deleteMode = false;
     private MenuItem deleteMenuItem;
-    private int selectedIndex = -1;
+    private int selectedIndex = -1, userId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_book_select);
+
+        dbHelper = new DBHelper(this);
+        userId = getIntent().getIntExtra("user_id", -1);
+        bookList = dbHelper.getAllBooks(userId);
 
         recyclerView = findViewById(R.id.recylerViewBook);
         int columns = 2;
@@ -89,7 +99,11 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
                 if (title.trim().length() == 0) {
                     editBookName.setError("책 제목을 필수로 입력해주세요.");
                 } else {
-                    bookList.add(new Book(title, author, publisher));
+                    Book newBook = new Book(title, author, publisher);
+                    long newId = dbHelper.insertBook(newBook, userId);
+                    newBook.setId((int) newId);
+
+                    bookList.add(newBook);
                     adapter.notifyItemInserted(bookList.size() - 1);
                     Toast.makeText(getApplicationContext(), "책을 등록하셨습니다.", Toast.LENGTH_SHORT).show();
                     insertBookInfo.dismiss();
@@ -123,9 +137,9 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
         for (Book b : bookList) {
             if (b.isSelected()) {
                 removeBookList.add(b);
+                dbHelper.deleteBook(b.getId());
             }
         }
-
         bookList.removeAll(removeBookList);
         adapter.notifyDataSetChanged();
 
@@ -144,6 +158,7 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
         // 상세 페이지로 이동
         Intent intent = new Intent(this, BookDetailActivity.class);
         intent.putExtra("book", clickedBook);
+        intent.putExtra("userId", userId);
 
         startActivityForResult(intent, 1001);
     }
@@ -159,18 +174,11 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 1001 && resultCode == RESULT_OK && data != null) {
-            BookStateSave bookStateSave = (BookStateSave) data.getSerializableExtra("bookStateSave");
-            if (bookStateSave != null) {
-                if (bookStateSave.isBookModified()) {
-                    Book updatedBook = bookStateSave.getBook();
-                    bookList.get(selectedIndex).setTitle(updatedBook.getTitle());
-                    bookList.get(selectedIndex).setAuthor(updatedBook.getAuthor());
-                    bookList.get(selectedIndex).setPublisher(updatedBook.getPublisher());
-                }
-                if (bookStateSave.isRecordsModified()) {
-                }
+            Book updatedBook = (Book) data.getSerializableExtra("book");
+            if (updatedBook != null) {
+                bookList.set(selectedIndex, updatedBook);
+                adapter.notifyItemChanged(selectedIndex);
             }
-            adapter.notifyDataSetChanged();
             Toast.makeText(this, "책 선택 화면으로 돌아갑니다.", Toast.LENGTH_SHORT).show();
         }
     }

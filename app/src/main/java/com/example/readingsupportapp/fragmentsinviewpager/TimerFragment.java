@@ -1,4 +1,4 @@
-package com.example.readingsupportapp;
+package com.example.readingsupportapp.fragmentsinviewpager;
 
 import android.app.DatePickerDialog;
 import android.media.MediaPlayer;
@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,7 +18,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import java.util.Calendar;
+import com.example.readingsupportapp.DBHelper;
+import com.example.readingsupportapp.R;
+import com.example.readingsupportapp.structure.Book;
+import com.example.readingsupportapp.structure.BookStateSave;
+import com.example.readingsupportapp.structure.TimerAndMemoRecord;
 
 public class TimerFragment extends Fragment {
     private TextView timerText;
@@ -34,6 +37,8 @@ public class TimerFragment extends Fragment {
     public static final int INIT = 0, RUN = 1, PAUSE = 2;
     public static int STATUS = INIT;
     private long baseTime, pauseTime;
+    private DBHelper dbHelper;
+    private Book book;
 
     public TimerFragment() {
         // Required empty public constructor
@@ -41,10 +46,13 @@ public class TimerFragment extends Fragment {
 
 
     // TODO: Rename and change types and number of parameters
-    public static TimerFragment newInstance(BookStateSave bookStateSave) {
+    public static TimerFragment newInstance(int userId, Book book, BookStateSave bookStateSave, String format) {
         TimerFragment fragment = new TimerFragment();
         Bundle bundle = new Bundle();
+        bundle.putSerializable("book", book);
         bundle.putSerializable("bookStateSave", bookStateSave);
+        bundle.putString("format", format);
+        bundle.putInt("userId", userId);
         fragment.setArguments(bundle);
         return fragment;
     }
@@ -52,6 +60,18 @@ public class TimerFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        dbHelper = new DBHelper(getContext());
+
+        if (getArguments() != null) {
+            book = (Book) getArguments().getSerializable("book");
+            bookStateSave = (BookStateSave) getArguments().getSerializable("bookStateSave");
+            format = getArguments().getString("format");
+            timerAndMemoRecord = bookStateSave.getDailyRecords().get(format);
+            if (timerAndMemoRecord == null) {
+                timerAndMemoRecord = new TimerAndMemoRecord();
+                bookStateSave.setDailyRecords(format, timerAndMemoRecord);
+            }
+        }
     }
 
     @Override
@@ -65,9 +85,6 @@ public class TimerFragment extends Fragment {
         startBtn = (Button) view.findViewById(R.id.stopwatchStart);
         saveBtn = (Button) view.findViewById(R.id.stopwatchRec);
         saveBtn.setEnabled(false);
-
-        timerAndMemoRecord = new TimerAndMemoRecord();
-        bookStateSave = (BookStateSave) getArguments().getSerializable("bookStateSave");
 
         return view;
     }
@@ -85,22 +102,6 @@ public class TimerFragment extends Fragment {
         saveBtn.setOnClickListener(v -> {
             recordButton();
         });
-    }
-
-    private void setupCalender() {
-        final Calendar c = Calendar.getInstance();
-        int mYear = c.get(Calendar.YEAR);
-        int mMonth = c.get(Calendar.MONTH);
-        int mDay = c.get(Calendar.DAY_OF_MONTH);
-
-        DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(),
-                new DatePickerDialog.OnDateSetListener() {
-                    @Override
-                    public void onDateSet(DatePicker datePicker, int year, int month, int dayOfMonth) {
-                        format = year + "-" + (month + 1) + "-" + dayOfMonth;
-                    }
-                }, mYear, mMonth, mDay);
-        datePickerDialog.show();
     }
 
     public void startButton() {
@@ -134,10 +135,20 @@ public class TimerFragment extends Fragment {
         }
     }
 
+    private int timeStringToSeconds(String time) {
+        String[] parts = time.split(":");
+        int h = Integer.parseInt(parts[0]);
+        int m = Integer.parseInt(parts[1]);
+        int s = Integer.parseInt(parts[2]);
+        return h * 3600 + m * 60 + s;
+    }
+
     private void recordButton() {
         timerAndMemoRecord.addSession(timerText.getText().toString());
-        bookStateSave.setDailyRecords(format, timerAndMemoRecord);
         bookStateSave.setRecordsModified(true);
+
+        dbHelper.addDailyTimerRecord(book.getId(), format,
+                String.valueOf(timeStringToSeconds(timerText.getText().toString())));
         Toast.makeText(requireContext(), "기록이 저장되었습니다", Toast.LENGTH_SHORT).show();
 
         startBtn.setText("시작");

@@ -1,4 +1,4 @@
-package com.example.readingsupportapp;
+package com.example.readingsupportapp.fragmentsinviewpager;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -7,6 +7,8 @@ import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.readingsupportapp.R;
 
 public class MemoWindows extends AppCompatActivity {
     private EditText pageEditText, memoEditText;
@@ -23,11 +25,29 @@ public class MemoWindows extends AppCompatActivity {
         saveBtn = (Button) findViewById(R.id.saveBtn);
         cancelBtn = (Button) findViewById(R.id.cancelBtn);
 
+        Intent intent = getIntent();
+        String mode = intent.getStringExtra("mode");
+        if ("edit".equals(mode)) {
+            int page = intent.getIntExtra("page", -1);
+            String memo = intent.getStringExtra("memo");
+
+            if (page != -1) {
+                pageEditText.setText(String.valueOf(page));
+            }
+
+            if (memo != null) {
+                memoEditText.setText(memo);
+            }
+        }
+
         saveBtn.setOnClickListener(v -> {
-            Intent intent = new Intent();
-            intent.putExtra("page", pageEditText.getText().toString());
-            intent.putExtra("memo", memoEditText.getText().toString());
-            setResult(RESULT_OK, intent);
+            Intent resultIntent = new Intent();
+            int index = getIntent().getIntExtra("index", -1);
+
+            resultIntent.putExtra("index", index); // ← 여기에 넣어야 함
+            resultIntent.putExtra("page", pageEditText.getText().toString());
+            resultIntent.putExtra("memo", memoEditText.getText().toString());
+            setResult(RESULT_OK, resultIntent);
             finish();
         });
 

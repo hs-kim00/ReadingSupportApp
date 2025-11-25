@@ -1,4 +1,4 @@
-package com.example.readingsupportapp;
+package com.example.readingsupportapp.structure;
 
 import java.io.Serializable;
 import java.util.ArrayList;

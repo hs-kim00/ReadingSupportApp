@@ -1,4 +1,4 @@
-package com.example.readingsupportapp;
+package com.example.readingsupportapp.adapter;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -10,6 +10,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.readingsupportapp.R;
+import com.example.readingsupportapp.structure.Memo;
+
 import java.util.ArrayList;
 
 public class MyRecyclerViewMemoAdapter extends RecyclerView.Adapter<MyRecyclerViewMemoAdapter.MemoViewHolder> {
@@ -18,7 +21,7 @@ public class MyRecyclerViewMemoAdapter extends RecyclerView.Adapter<MyRecyclerVi
     private ItemClickListener mClickListener;
     private boolean deleteMode = false;
 
-    MyRecyclerViewMemoAdapter(Context context, ArrayList<Memo> memos) {
+    public MyRecyclerViewMemoAdapter(Context context, ArrayList<Memo> memos) {
         this.mInflater = LayoutInflater.from(context);
         this.memos = memos;
     }
@@ -81,7 +84,7 @@ public class MyRecyclerViewMemoAdapter extends RecyclerView.Adapter<MyRecyclerVi
 
     }
 
-    void setClickListener(ItemClickListener itemClickListener) {
+    public void setClickListener(ItemClickListener itemClickListener) {
         this.mClickListener = itemClickListener;
     }
 

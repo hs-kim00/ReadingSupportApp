@@ -1,7 +1,6 @@
-package com.example.readingsupportapp;
+package com.example.readingsupportapp.adapter;
 
 import android.content.Context;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +11,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.readingsupportapp.R;
+import com.example.readingsupportapp.structure.Book;
+
 import java.util.ArrayList;
 
 public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAdapter.BookViewHolder> {
@@ -20,7 +22,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
     private ItemClickListener mClickListener;
     private boolean deleteMode = false;
 
-    MyRecyclerViewAdapter(Context context, ArrayList<Book> books) {
+    public MyRecyclerViewAdapter(Context context, ArrayList<Book> books) {
         this.mInflater = LayoutInflater.from(context);
         this.books = books;
     }
@@ -85,7 +87,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
 
     }
 
-    void setClickListener(ItemClickListener itemClickListener) {
+    public void setClickListener(ItemClickListener itemClickListener) {
         this.mClickListener = itemClickListener;
     }
 

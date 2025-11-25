@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:backgroundTint="#6B53A9"
     android:onClick="setupCalender"
-    tools:context=".TimerFragment">
+    tools:context=".fragmentsinviewpager.TimerFragment">
 
 
     <ImageView
@@ -34,13 +34,14 @@
             android:id="@+id/timerText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="160dp"
+            android:layout_marginTop="44dp"
             android:gravity="center"
             android:onClick="setupCalendar"
             android:text="00:00:00"
             android:textSize="60sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -60,7 +61,7 @@
             android:layout_width="254dp"
             android:layout_height="204dp"
             android:layout_marginStart="76dp"
-            android:layout_marginTop="52dp"
+            android:layout_marginTop="16dp"
             android:src="@drawable/ic_baseline_music_off_24"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
