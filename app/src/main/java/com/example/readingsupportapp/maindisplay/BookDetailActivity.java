@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.example.readingsupportapp.DBHelper;
 import com.example.readingsupportapp.R;
 import com.example.readingsupportapp.adapter.BookPagerAdapter;
 import com.example.readingsupportapp.structure.Book;
@@ -56,9 +57,6 @@ public class BookDetailActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         switch (item.getItemId()) {
             case R.id.backButton:
-                Intent result = new Intent();
-                result.putExtra("book", book);
-                setResult(RESULT_OK, result);
                 finish();
                 return true;
         }

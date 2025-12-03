@@ -12,7 +12,6 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,7 +23,7 @@ import com.example.readingsupportapp.structure.Book;
 
 import java.util.ArrayList;
 
-public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewAdapter.ItemClickListener {
+public class MainActivity extends AppCompatActivity implements MyRecyclerViewAdapter.ItemClickListener {
     private MyRecyclerViewAdapter adapter;
     private RecyclerView recyclerView;
     private ArrayList<Book> bookList = new ArrayList<>();
@@ -36,7 +35,7 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.main_book_select);
+        setContentView(R.layout.main_activity);
 
         dbHelper = new DBHelper(this);
         userId = getIntent().getIntExtra("user_id", -1);
@@ -49,6 +48,14 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
         adapter = new MyRecyclerViewAdapter(this, bookList);
         adapter.setClickListener(this);
         recyclerView.setAdapter(adapter);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        bookList.clear();
+        bookList.addAll(dbHelper.getAllBooks(userId));
+        adapter.notifyDataSetChanged();
     }
 
     @Override
@@ -160,26 +167,14 @@ public class MainBookSelect extends AppCompatActivity implements MyRecyclerViewA
         intent.putExtra("book", clickedBook);
         intent.putExtra("userId", userId);
 
-        startActivityForResult(intent, 1001);
+        startActivity(intent);
     }
 
     @Override
     public void onBookLongClick(View view, int position) {
         // 책 롱클릭했을 때 동작
         Toast.makeText(this, "롱클릭됨: " + bookList.get(position).getTitle(), Toast.LENGTH_SHORT).show();
-        // 추후: context menu 또는 삭제 메뉴 등 구현 가능
-    }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 1001 && resultCode == RESULT_OK && data != null) {
-            Book updatedBook = (Book) data.getSerializableExtra("book");
-            if (updatedBook != null) {
-                bookList.set(selectedIndex, updatedBook);
-                adapter.notifyItemChanged(selectedIndex);
-            }
-            Toast.makeText(this, "책 선택 화면으로 돌아갑니다.", Toast.LENGTH_SHORT).show();
-        }
+        toggleDeleteMode();
     }
 }

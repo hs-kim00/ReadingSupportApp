@@ -7,7 +7,9 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.example.readingsupportapp.fragmentsinviewpager.BookInfoFragment;
 import com.example.readingsupportapp.fragmentsinviewpager.MemoFragment;
+import com.example.readingsupportapp.fragmentsinviewpager.RatingFragment;
 import com.example.readingsupportapp.fragmentsinviewpager.TimerFragment;
+import com.example.readingsupportapp.fragmentsinviewpager.recordFragment;
 import com.example.readingsupportapp.structure.Book;
 import com.example.readingsupportapp.structure.BookStateSave;
 
@@ -32,21 +34,19 @@ public class BookPagerAdapter extends FragmentStateAdapter {
             case 0:
                 return BookInfoFragment.newInstance(userId, book, bookStateSave);
             case 1:
-                return TimerFragment.newInstance(userId, book, bookStateSave, format);
+                return RatingFragment.newInstance(userId, book);
             case 2:
+                return TimerFragment.newInstance(userId, book, bookStateSave, format);
+            case 3:
                 return MemoFragment.newInstance(userId, book, bookStateSave, format);
-//            case 3:
-//                return new EvaluateFragment();
-//            case 4:
-//                return new StatsFragment();
+            case 4:
+                return recordFragment.newInstance(userId, book, format);
             default:
         }
         return new BookInfoFragment();
     }
     @Override
     public int getItemCount() {
-        return 3;
+        return 5;
     }
-
-
 }

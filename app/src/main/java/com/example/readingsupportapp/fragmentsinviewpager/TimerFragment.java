@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,14 +25,21 @@ import com.example.readingsupportapp.structure.Book;
 import com.example.readingsupportapp.structure.BookStateSave;
 import com.example.readingsupportapp.structure.TimerAndMemoRecord;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+
 public class TimerFragment extends Fragment {
-    private TextView timerText;
+    private TextView timerText, quoteText;
     private ImageView musicImg;
     private Button startBtn, saveBtn;
     boolean musicIsPlaying = false;
     private MediaPlayer mediaPlayer;
-    private DatePickerDialog datePickerDialog;
     private String format;
+    private int userId;
     private BookStateSave bookStateSave;
     private TimerAndMemoRecord timerAndMemoRecord;
     public static final int INIT = 0, RUN = 1, PAUSE = 2;
@@ -39,6 +47,11 @@ public class TimerFragment extends Fragment {
     private long baseTime, pauseTime;
     private DBHelper dbHelper;
     private Book book;
+    private SeekBar seekBar;
+    private View blackView;
+    private Handler quoteHandler = new Handler();
+    private int quoteIndex = 0;
+    List<String> quotes = new ArrayList<>();
 
     public TimerFragment() {
         // Required empty public constructor
@@ -65,6 +78,7 @@ public class TimerFragment extends Fragment {
         if (getArguments() != null) {
             book = (Book) getArguments().getSerializable("book");
             bookStateSave = (BookStateSave) getArguments().getSerializable("bookStateSave");
+            userId = (int) getArguments().getInt("userId");
             format = getArguments().getString("format");
             timerAndMemoRecord = bookStateSave.getDailyRecords().get(format);
             if (timerAndMemoRecord == null) {
@@ -86,6 +100,13 @@ public class TimerFragment extends Fragment {
         saveBtn = (Button) view.findViewById(R.id.stopwatchRec);
         saveBtn.setEnabled(false);
 
+        seekBar = (SeekBar) view.findViewById(R.id.screenSeekBar);
+        seekBar.setProgress(0);
+        blackView = (View) view.findViewById(R.id.dimView);
+        quoteText = (TextView) view.findViewById(R.id.quoteTextView);
+
+        seekBar.setOnSeekBarChangeListener(seekBarListener);
+
         return view;
     }
 
@@ -93,6 +114,8 @@ public class TimerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        loadQuotes();
+        startQuoteRotation();
         setupToggleMusic();
 
         startBtn.setOnClickListener(v -> {
@@ -145,9 +168,8 @@ public class TimerFragment extends Fragment {
 
     private void recordButton() {
         timerAndMemoRecord.addSession(timerText.getText().toString());
-        bookStateSave.setRecordsModified(true);
 
-        dbHelper.addDailyTimerRecord(book.getId(), format,
+        dbHelper.addDailyTimerRecord(book.getId(), userId, format,
                 String.valueOf(timeStringToSeconds(timerText.getText().toString())));
         Toast.makeText(requireContext(), "기록이 저장되었습니다", Toast.LENGTH_SHORT).show();
 
@@ -209,4 +231,69 @@ public class TimerFragment extends Fragment {
             handler.sendEmptyMessage(0);
         }
     };
+
+    private SeekBar.OnSeekBarChangeListener seekBarListener = new SeekBar.OnSeekBarChangeListener() {
+        @Override
+        public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
+            float frac = i / (float) seekBar.getMax(); // 0.0 ~ 1.0
+
+            blackView.setAlpha(frac);
+            quoteText.setAlpha(frac);
+
+            float visibleThreshold = 0.01f; // 거의 0이면 숨김
+            if (frac <= visibleThreshold) {
+                if (blackView.getVisibility() != View.GONE) blackView.setVisibility(View.GONE);
+                if (quoteText.getVisibility() != View.GONE) quoteText.setVisibility(View.GONE);
+            } else {
+                if (blackView.getVisibility() != View.VISIBLE) blackView.setVisibility(View.VISIBLE);
+                if (quoteText.getVisibility() != View.VISIBLE) quoteText.setVisibility(View.VISIBLE);
+            }
+        }
+
+        @Override
+        public void onStartTrackingTouch(SeekBar seekBar) {
+
+        }
+
+        @Override
+        public void onStopTrackingTouch(SeekBar seekBar) {
+
+        }
+    };
+
+    private void startQuoteRotation() {
+        quoteHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!quotes.isEmpty()) {
+                    String[] quoteSplitText = quotes.get(quoteIndex).split("-", 2);
+                    quoteText.setText(quoteSplitText[0] + "\n- " + quoteSplitText[1] + " -");
+                    quoteIndex = (quoteIndex + 1) % quotes.size();
+                }
+                quoteHandler.postDelayed(this, 5000); // 5초마다 변경
+            }
+        }, 0);
+    }
+
+    private void loadQuotes() {
+        try {
+            InputStream fis = getResources().openRawResource(R.raw.quotes);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(fis));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if(!line.trim().isEmpty())
+                    quotes.add(line.trim());
+            }
+            reader.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        handler.removeCallbacksAndMessages(null);
+        quoteHandler.removeCallbacksAndMessages(null);
+    }
 }

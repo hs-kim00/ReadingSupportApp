@@ -41,10 +41,19 @@ public class MemoWindows extends AppCompatActivity {
         }
 
         saveBtn.setOnClickListener(v -> {
+            // 아무것도 입력안하면? => 그냥 취소 됨.
+            String pageStr = pageEditText.getText().toString().trim();
+            if (pageStr.isEmpty()) {
+                setResult(RESULT_CANCELED);
+                finish();
+                return;
+            }
             Intent resultIntent = new Intent();
             int index = getIntent().getIntExtra("index", -1);
+            int memoId = getIntent().getIntExtra("memoId", -1);
 
-            resultIntent.putExtra("index", index); // ← 여기에 넣어야 함
+            resultIntent.putExtra("memoId", memoId);
+            resultIntent.putExtra("index", index);
             resultIntent.putExtra("page", pageEditText.getText().toString());
             resultIntent.putExtra("memo", memoEditText.getText().toString());
             setResult(RESULT_OK, resultIntent);

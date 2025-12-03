@@ -30,6 +30,7 @@ public class BookInfoFragment extends Fragment {
         Bundle bundle = new Bundle();
         bundle.putSerializable("book", book);
         bundle.putInt("userId", userId);
+        bundle.putSerializable("bookStateSave", bookStateSave);
         fragment.setArguments(bundle);
         return fragment;
     }
@@ -38,8 +39,12 @@ public class BookInfoFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
+            dbHelper = new DBHelper(getContext());
+            userId = getArguments().getInt("userId", -1);
             book = (Book) getArguments().getSerializable("book");
-            userId = (int) getArguments().getInt("userId", -1);
+            bookStateSave = (BookStateSave) getArguments().getSerializable("bookStateSave");
+
+            book = dbHelper.getBookInfo(book.getId());
         }
     }
 
@@ -47,7 +52,6 @@ public class BookInfoFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_book_info, container, false);
-        dbHelper = new DBHelper(getContext());
         bookImg = (ImageView) view.findViewById(R.id.bookImgInfoFragment);
         editTitle = (EditText) view.findViewById(R.id.editTextTitleFragment);
         editAuthor = (EditText) view.findViewById(R.id.editTextAuthorFragment);
@@ -69,7 +73,6 @@ public class BookInfoFragment extends Fragment {
                 book.setTitle(newTitle);
                 book.setAuthor(newAuthor);
                 book.setPublisher(newPublisher);
-                bookStateSave.setBookModified(true);
 
                 dbHelper.updateBook(book.getId(), newTitle, newAuthor, newPublisher);
                 Toast.makeText(getContext(), "갱신됨", Toast.LENGTH_SHORT).show();
@@ -78,5 +81,16 @@ public class BookInfoFragment extends Fragment {
 
         // Inflate the layout for this fragment
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (book != null) {
+            book = dbHelper.getBookInfo(book.getId()); // 최신 정보 가져오기
+            editTitle.setText(book.getTitle());
+            editAuthor.setText(book.getAuthor());
+            editPublisher.setText(book.getPublisher());
+        }
     }
 }

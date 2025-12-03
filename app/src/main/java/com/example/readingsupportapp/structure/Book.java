@@ -29,7 +29,7 @@ public class Book implements Serializable {
     public String getPublisher() {return publisher;}
     public int getImageResId() {return imageResId;}
     public boolean isSelected() {return selected;}
-    public void setSelected(boolean isChecked) {this.selected = true;}
+    public void setSelected(boolean isChecked) {this.selected = isChecked;}
     public void setTitle(String title) {this.title = title;}
     public void setAuthor(String author) {this.author = author;}
     public void setPublisher(String publisher) {this.publisher = publisher;}

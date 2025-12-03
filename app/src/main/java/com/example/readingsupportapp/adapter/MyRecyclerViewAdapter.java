@@ -36,7 +36,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
 
     @Override
     public void onBindViewHolder(@NonNull BookViewHolder holder, int position) {
-        Book book = books.get(position);
+        final Book book = books.get(position);
         holder.imgBook.setImageResource(book.getImageResId());
         holder.bookTitle.setText(book.getTitle());
 
@@ -45,10 +45,7 @@ public class MyRecyclerViewAdapter extends RecyclerView.Adapter<MyRecyclerViewAd
         holder.checkBoxDelete.setVisibility(deleteMode ? View.VISIBLE : View.GONE);
 
         holder.checkBoxDelete.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            int pos = holder.getAdapterPosition();
-            if (pos != RecyclerView.NO_POSITION) {
-                books.get(pos).setSelected(isChecked);
-            }
+            book.setSelected(isChecked);
         });
     }
 

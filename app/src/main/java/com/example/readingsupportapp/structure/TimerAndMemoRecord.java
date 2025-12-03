@@ -6,7 +6,7 @@ import java.util.List;
 
 public class TimerAndMemoRecord implements Serializable {
     private List<String> readingSessions = new ArrayList<>();
-    private List<String> memos = new ArrayList<>();
+    private List<Memo> memos = new ArrayList<>();
 
     public TimerAndMemoRecord() {
     }
@@ -14,7 +14,10 @@ public class TimerAndMemoRecord implements Serializable {
     public void addSession(String time) {
         readingSessions.add(time);
     }
-    public void addMemo(String memo) {
+    public void addMemo(Memo memo) {
         memos.add(memo);
     }
+
+    public List<Memo> getMemos() {return memos;}
+    public List<String> getReadingSessions() {return readingSessions;}
 }

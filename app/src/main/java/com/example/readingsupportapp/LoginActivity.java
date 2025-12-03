@@ -9,7 +9,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.readingsupportapp.maindisplay.MainBookSelect;
+import com.example.readingsupportapp.maindisplay.MainActivity;
 
 public class LoginActivity extends AppCompatActivity {
     DBHelper dbHelper;
@@ -33,8 +33,13 @@ public class LoginActivity extends AppCompatActivity {
             String passwordStr = password.getText().toString();
             int userId = dbHelper.loginUser(phoneNumStr, passwordStr);
 
-            if (userId != 1) {
-                Intent intent = new Intent(LoginActivity.this, MainBookSelect.class);
+            if (phoneNumStr.isEmpty() || passwordStr.isEmpty()) {
+                Toast.makeText(this, "전화번호와 비밀번호를 입력하세요.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (userId != -1) {
+                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                 intent.putExtra("user_id", userId);
                 startActivity(intent);
                 finish();
@@ -46,6 +51,12 @@ public class LoginActivity extends AppCompatActivity {
         else if (v == registerButton) {
             String phoneNumStr = phoneNum.getText().toString();
             String passwordStr = password.getText().toString();
+
+            if (phoneNumStr.isEmpty() || passwordStr.isEmpty()) {
+                Toast.makeText(this, "전화번호와 비밀번호를 입력하세요.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             if (!dbHelper.isPhoneExists(phoneNumStr)) {
                 dbHelper.insertUser(phoneNumStr, passwordStr);
                 Toast.makeText(this, "회원가입 완료!", Toast.LENGTH_SHORT).show();
